@@ -2,7 +2,10 @@ use js_sys::{Array, Date, Intl, JSON, Object, Reflect};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 use wasm_bindgen::closure::Closure;
-use web_sys::{Event, HtmlElement, HtmlImageElement, IntersectionObserver, XmlHttpRequest};
+use web_sys::{
+    Element, Event, HtmlElement, HtmlImageElement, HtmlVideoElement, IntersectionObserver,
+    XmlHttpRequest,
+};
 
 use crate::constants::{
     BLANK, HASH, HREF, NOOPENER, PROJECT_ITEM_SELECTOR, PROJECT_LINK_SELECTOR, REL, TARGET, TITLE,
@@ -330,11 +333,10 @@ mod tests {
 }
 
 fn initialize_images() {
-    let lazy_images: Vec<HtmlImageElement> = node_list("img[data-src]")
+    let lazy_media: Vec<Element> = node_list("[data-src]")
         .into_iter()
-        .filter_map(|element| element.dyn_into::<HtmlImageElement>().ok())
-        .filter(|image| {
-            image
+        .filter(|element| {
+            element
                 .closest(PROJECT_ITEM_SELECTOR)
                 .ok()
                 .flatten()
@@ -343,12 +345,12 @@ fn initialize_images() {
         .collect();
 
     if let Ok(observer) = make_image_observer() {
-        for image in lazy_images {
-            observer.observe(image.unchecked_ref());
+        for media in lazy_media {
+            observer.observe(&media);
         }
     } else {
-        for image in lazy_images {
-            load_image(&image);
+        for media in lazy_media {
+            load_media(&media);
         }
     }
 
@@ -374,7 +376,7 @@ fn make_image_observer() -> Result<IntersectionObserver, JsValue> {
             for entry in entries.iter() {
                 let Some(target) = Reflect::get(&entry, &JsValue::from_str(TARGET))
                     .ok()
-                    .and_then(|target| target.dyn_into::<HtmlImageElement>().ok())
+                    .and_then(|target| target.dyn_into::<Element>().ok())
                 else {
                     continue;
                 };
@@ -383,8 +385,8 @@ fn make_image_observer() -> Result<IntersectionObserver, JsValue> {
                     .and_then(|value| value.as_bool())
                     .unwrap_or(false);
                 if is_intersecting {
-                    load_image(&target);
-                    observer.unobserve(target.unchecked_ref());
+                    load_media(&target);
+                    observer.unobserve(&target);
                 }
             }
         },
@@ -394,22 +396,34 @@ fn make_image_observer() -> Result<IntersectionObserver, JsValue> {
     Ok(observer)
 }
 
-fn load_image(image: &HtmlImageElement) {
-    if let Some(source) = image.get_attribute("data-src") {
-        image.set_src(&source);
-        let _ = image.remove_attribute("data-src");
+fn load_media(element: &Element) {
+    if let Some(image) = element.dyn_ref::<HtmlImageElement>() {
+        if let Some(source) = image.get_attribute("data-src") {
+            image.set_src(&source);
+            let _ = image.remove_attribute("data-src");
+        }
+    } else if let Some(video) = element.dyn_ref::<HtmlVideoElement>() {
+        if let Some(poster) = video.get_attribute("data-poster") {
+            video.set_poster(&poster);
+            let _ = video.remove_attribute("data-poster");
+        }
+        if let Some(source) = video.get_attribute("data-src") {
+            video.set_src(&source);
+            let _ = video.remove_attribute("data-src");
+            video.load();
+        }
     }
 }
 
 fn preload_from_link(link: &HtmlElement) {
     if let Some(hash) = link.get_attribute(HREF) {
-        preload_project(&hash);
+        preload_project(&hash, false);
     }
 }
 
 fn preload_open_project() {
     if let Ok(hash) = window().location().hash() {
-        preload_project(&hash);
+        preload_project(&hash, true);
     }
 }
 
@@ -417,7 +431,7 @@ fn project_name_from_hash(hash: &str) -> Option<&str> {
     hash.strip_prefix(HASH).filter(|name| !name.is_empty())
 }
 
-fn preload_project(hash: &str) {
+fn preload_project(hash: &str, include_videos: bool) {
     let Some(name) = project_name_from_hash(hash) else {
         return;
     };
@@ -425,13 +439,12 @@ fn preload_project(hash: &str) {
     else {
         return;
     };
-    let images = project
-        .query_selector_all("img[data-src]")
-        .expect("project image selector");
-    for image in elements_from_nodes(images)
-        .into_iter()
-        .filter_map(|element| element.dyn_into::<HtmlImageElement>().ok())
-    {
-        load_image(&image);
+    let media = project
+        .query_selector_all("[data-src]")
+        .expect("project media selector");
+    for element in elements_from_nodes(media) {
+        if include_videos || element.tag_name() != "VIDEO" {
+            load_media(&element);
+        }
     }
 }

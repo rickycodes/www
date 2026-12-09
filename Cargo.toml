@@ -22,6 +22,7 @@ features = [
     "Element",
     "Event",
     "EventTarget",
+    "HtmlVideoElement",
     "HtmlDetailsElement",
     "HtmlElement",
     "HtmlImageElement",

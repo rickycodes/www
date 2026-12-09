@@ -91,6 +91,24 @@ test('uses a turquoise light-mode toggle with a grayscale icon', async ({ page }
   expectNoPageErrors()
 })
 
+test('loads video previews with posters only when a project opens', async ({ page }) => {
+  const expectNoPageErrors = trackPageErrors(page)
+  await page.goto(`${url}/#retrorecord`, { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.year'), 'WebAssembly should initialize before media loading')
+    .toHaveText(/^\d{4}$/)
+
+  const videos = page.locator('.project.retrorecord video')
+  await expect(videos).toHaveCount(5)
+  const firstVideo = videos.first()
+  await expect(firstVideo, 'opening the project should resolve the video poster')
+    .toHaveAttribute('poster', 'https://assets.ricky.codes/images/posters/luigi.jpg')
+  await expect(firstVideo, 'opening the project should resolve the video source')
+    .toHaveAttribute('src', 'https://assets.ricky.codes/videos/luigi.webm')
+  await expect(firstVideo, 'video previews should not preload their full media')
+    .toHaveAttribute('preload', 'none')
+  expectNoPageErrors()
+})
+
 test('preloads project images on hover and focus and opens and closes projects', async ({ page }) => {
   const expectNoPageErrors = trackPageErrors(page)
   await page.goto(url, { waitUntil: 'domcontentloaded' })
@@ -119,13 +137,15 @@ test('preloads project images on hover and focus and opens and closes projects',
   await expect(page.locator('body'), 'Escape should close the open project')
     .not.toHaveAttribute('data-project')
 
-  const focusedProjectLink = page.locator('._projects .project.link').nth(1)
+  const focusedProjectLink = page.locator('._projects .project.link[href="#retrorecord"]')
   const focusedHash = (await focusedProjectLink.getAttribute('href')).slice(1)
   const focusedImage = page.locator(`.projects .project.${focusedHash} img[data-src]`).first()
   const focusedImageSource = await focusedImage.getAttribute('data-src')
-  expect(focusedImageSource, 'second project should contain a lazy image').toBeTruthy()
+  expect(focusedImageSource, 'focused project should contain a lazy image').toBeTruthy()
   await focusedProjectLink.focus()
-  const preloadedFocusedImage = page.locator(`.projects .project.${focusedHash} img`).first()
+  const preloadedFocusedImage = page.locator(
+    `.projects .project.${focusedHash} img[src="${focusedImageSource}"]`
+  )
   await expect(preloadedFocusedImage, 'focusing a project link should load its image')
     .not.toHaveAttribute('data-src')
   await expect(preloadedFocusedImage, 'focused preview should use its data-src URL')
