@@ -396,7 +396,7 @@ fn make_image_observer() -> Result<IntersectionObserver, JsValue> {
     Ok(observer)
 }
 
-fn load_media(element: &Element) {
+pub(crate) fn load_media(element: &Element) {
     if let Some(image) = element.dyn_ref::<HtmlImageElement>() {
         if let Some(source) = image.get_attribute("data-src") {
             image.set_src(&source);

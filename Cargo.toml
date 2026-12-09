@@ -26,6 +26,7 @@ features = [
     "HtmlDetailsElement",
     "HtmlElement",
     "HtmlImageElement",
+    "HtmlMediaElement",
     "IntersectionObserver",
     "KeyboardEvent",
     "Location",

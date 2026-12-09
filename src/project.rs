@@ -1,12 +1,12 @@
 use wasm_bindgen::JsCast;
-use web_sys::{Element, HtmlElement, KeyboardEvent};
+use web_sys::{Element, HtmlElement, HtmlVideoElement, KeyboardEvent};
 
 use crate::constants::{
     ACTIVE, ACTIVE_PROJECT_SELECTOR, DATA_PROJECT, DATA_SCROLL, EMPTY, EXPECT_ACTIVE_CLASS,
     EXPECT_BODY, EXPECT_HTML_ELEMENT, EXPECT_PROJECT_STATE, INERT, PROJECT_ITEM_SELECTOR,
     PROJECT_LINK_SELECTOR, PROJECT_SELECTOR,
 };
-use crate::util::{document, get_hash, listen, query_selector, window};
+use crate::util::{document, elements_from_nodes, get_hash, listen, query_selector, window};
 
 const TAB: &str = "Tab";
 const ACTIVE_DIALOG_SELECTOR: &str = "[data-project] .project.is-active";
@@ -17,6 +17,15 @@ fn set_active_project(project: Option<Element>) {
         .query_selector(ACTIVE_PROJECT_SELECTOR)
         .expect("active project selector")
     {
+        let videos = active_project
+            .query_selector_all("video")
+            .expect("project videos");
+        for video in elements_from_nodes(videos)
+            .into_iter()
+            .filter_map(|element| element.dyn_into::<HtmlVideoElement>().ok())
+        {
+            let _ = video.pause();
+        }
         active_project
             .class_list()
             .remove_1(ACTIVE)
