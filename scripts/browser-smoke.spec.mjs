@@ -91,6 +91,30 @@ test('uses a turquoise light-mode toggle with a grayscale icon', async ({ page }
   expectNoPageErrors()
 })
 
+test('opens gpui-pass with a three-screenshot slideshow', async ({ page }) => {
+  const expectNoPageErrors = trackPageErrors(page)
+  await page.goto(`${url}/#gpui-pass`, { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.year'), 'WebAssembly should initialize before project screenshots')
+    .toHaveText(/^\d{4}$/)
+
+  const project = page.locator('.project.gpui-pass')
+  await expect(project.locator('h2')).toHaveText('gpui-pass')
+  const slideshow = project.locator('.slideshow')
+  const screenshots = slideshow.locator('img')
+  await expect(screenshots).toHaveCount(3)
+  await expect(screenshots.nth(0))
+    .toHaveAttribute('src', 'https://assets.ricky.codes/images/gpui-pass/entries.png')
+  await expect(screenshots.nth(1))
+    .toHaveAttribute('src', 'https://assets.ricky.codes/images/gpui-pass/compose.png')
+  await expect(screenshots.nth(2))
+    .toHaveAttribute('src', 'https://assets.ricky.codes/images/gpui-pass/card-status.png')
+
+  await project.locator('.slideshow > .next').click()
+  await expect(slideshow, 'next should switch the visible screenshot')
+    .toHaveAttribute('data-index', '1')
+  expectNoPageErrors()
+})
+
 test('loads video previews with posters only when a project opens', async ({ page }) => {
   const expectNoPageErrors = trackPageErrors(page)
   await page.goto(`${url}/#retrorecord`, { waitUntil: 'domcontentloaded' })
