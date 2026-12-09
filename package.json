@@ -18,7 +18,7 @@
   },
   "homepage": "https://github.com/rickycodes/www#readme",
   "devDependencies": {
-    "html-minifier-next": "^6.2.0",
+    "html-minifier-next": "^9.1.2",
     "playwright": "^1.62.1",
     "terser": "^5.46.2",
     "turndown": "^7.2.4"
