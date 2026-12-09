@@ -24,7 +24,7 @@ echo "Cat & minify HTML in ${partials_dir}..."
     --remove-comments \
     --remove-optional-tags \
     --remove-redundant-attributes \
-    --remove-script-type-attributes \
+    --remove-default-type-attributes \
     --use-short-doctype \
     --minify-css \
     --minify-js
