@@ -135,7 +135,7 @@ a {
   padding: 0;
   border: 2px solid var(--contrast);
   border-radius: 50%;
-  background: var(--theme-toggle-background);
+  background: transparent;
   color: var(--foreground);
   font: 1em/1 var(--font-mono);
   cursor: pointer;
