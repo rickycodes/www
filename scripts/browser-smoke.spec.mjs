@@ -63,7 +63,7 @@ test('renders build metadata and its commit link', async ({ page }) => {
   expectNoPageErrors()
 })
 
-test('uses a turquoise light-mode toggle with a grayscale icon', async ({ page }) => {
+test('uses a transparent light-mode toggle with a grayscale icon', async ({ page }) => {
   const expectNoPageErrors = trackPageErrors(page)
   await page.goto(url, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.year'), 'WebAssembly should initialize before testing the toggle')
@@ -77,8 +77,8 @@ test('uses a turquoise light-mode toggle with a grayscale icon', async ({ page }
     const icon = getComputedStyle(element.querySelector('.theme-toggle-icon'))
     return { background: style.backgroundColor, filter: style.filter, iconFilter: icon.filter }
   })
-  expect(toggleColors.background, 'light toggle should use the gradient turquoise')
-    .toBe('rgb(217, 255, 255)')
+  expect(toggleColors.background, 'light toggle should use a transparent background')
+    .toBe('rgba(0, 0, 0, 0)')
   expect(toggleColors.filter, 'the toggle background should not be grayscale-filtered')
     .toBe('none')
   expect(toggleColors.iconFilter, 'the toggle icon should remain grayscale')
