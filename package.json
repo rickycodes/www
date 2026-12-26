@@ -22,5 +22,9 @@
     "playwright": "^1.62.1",
     "terser": "^5.51.4",
     "turndown": "^7.2.4"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }
